@@ -1,0 +1,11 @@
+dataset,minsup,variant,median_elapsed_seconds,median_allocated_bytes,median_process_peak_rss_bytes,frequent_itemsets
+retail.txt,1000,bitvector,0.2613361,2.85954035e8,5.16677632e8,135
+retail.txt,1000,vector,0.089524,8.6833991e7,3.34413824e8,135
+retail.txt,1250,bitvector,0.2305939,2.72933798e8,5.04295424e8,91
+retail.txt,1250,vector,0.0717397,7.6303626e7,3.31436032e8,91
+retail.txt,1500,bitvector,0.2304325,2.68629782e8,4.99941376e8,68
+retail.txt,1500,vector,0.0651608,7.2030234e7,3.31497472e8,68
+retail.txt,1750,bitvector,0.2294049,2.67618912e8,4.98659328e8,56
+retail.txt,1750,vector,0.0602425,7.082218e7,3.31173888e8,56
+retail.txt,2000,bitvector,0.2534645,2.66586556e8,4.97074176e8,45
+retail.txt,2000,vector,0.0571129,6.9464192e7,3.30366976e8,45

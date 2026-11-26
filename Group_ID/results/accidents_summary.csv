@@ -1,0 +1,11 @@
+dataset,minsup,variant,median_elapsed_seconds,median_allocated_bytes,median_process_peak_rss_bytes,frequent_itemsets
+accidents.txt,238128,bitvector,0.5721026,7.38658457e8,6.65452544e8,529
+accidents.txt,238128,vector,3.1115379,3.316257479e9,9.73586432e8,529
+accidents.txt,255137,bitvector,0.5754777,7.19727251e8,6.64440832e8,313
+accidents.txt,255137,vector,2.1148443,2.448573361e9,9.69867264e8,313
+accidents.txt,272146,bitvector,0.5649161,7.0008943e8,6.64887296e8,149
+accidents.txt,272146,vector,1.1222654,1.482734324e9,9.30246656e8,149
+accidents.txt,289156,bitvector,0.5453497,6.92418682e8,6.64752128e8,71
+accidents.txt,289156,vector,0.8977274,1.083831768e9,8.53127168e8,71
+accidents.txt,306165,bitvector,0.5712025,6.8766849e8,6.65464832e8,31
+accidents.txt,306165,vector,0.604031,8.21847192e8,7.76978432e8,31

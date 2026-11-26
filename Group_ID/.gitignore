@@ -1,0 +1,14 @@
+# Julia
+Manifest.toml
+*.ji
+
+# Local benchmark datasets
+/data/benchmark/*
+!/data/benchmark/README.md
+/data/application/*
+!/data/application/online_retail/
+/data/application/online_retail/*
+!/data/application/online_retail/README.md
+
+# Notebook checkpoints
+.ipynb_checkpoints/
