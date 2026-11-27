@@ -1,18 +1,18 @@
-# Market-basket application data
+# Dữ liệu ứng dụng phân tích giỏ hàng
 
-Source: UCI Machine Learning Repository, [Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail), DOI `10.24432/C5BW33`, CC BY 4.0. It records online retail invoice lines and includes `InvoiceNo`, `StockCode`, `Description`, and `Quantity`. The original workbook and generated transaction/mapping files are not committed; `notebooks/demo.ipynb` downloads the source and regenerates them.
+Nguồn: UCI Machine Learning Repository, [Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail), DOI `10.24432/C5BW33`, giấy phép CC BY 4.0. Dữ liệu ghi các dòng hóa đơn bán lẻ trực tuyến và gồm các trường `InvoiceNo`, `StockCode`, `Description`, `Quantity`. Workbook gốc và các tệp giao dịch/bản đồ sinh ra không được commit; notebook `notebooks/demo.ipynb` tải nguồn và tạo lại chúng.
 
-## Transaction definition
+## Định nghĩa giao dịch
 
-- One invoice (`InvoiceNo`) is one transaction.
-- Drop rows missing invoice, stock code, description, or quantity.
-- Drop invoice IDs beginning with `C` (cancellations) and rows with `Quantity <= 0` (returns/non-positive line quantities).
-- A product appears at most once in an invoice, regardless of purchased quantity.
-- Sort distinct StockCodes deterministically and assign integer item IDs from 1. For a StockCode with inconsistent descriptions, use its modal non-empty description; ties use pandas' stable sorted mode.
-- Group remaining lines by invoice, sort IDs in each transaction, and retain only non-empty baskets.
+- Mỗi hóa đơn (`InvoiceNo`) là một giao dịch.
+- Loại các dòng thiếu mã hóa đơn, mã hàng, mô tả hoặc số lượng.
+- Loại mã hóa đơn bắt đầu bằng `C` (hóa đơn hủy) và dòng có `Quantity <= 0` (hàng trả lại/số lượng không dương).
+- Mỗi sản phẩm xuất hiện tối đa một lần trong một hóa đơn, không phụ thuộc số lượng mua.
+- Sắp xếp các `StockCode` phân biệt theo thứ tự xác định và gán mã item nguyên bắt đầu từ 1. Nếu một mã có nhiều mô tả, dùng mô tả không rỗng phổ biến nhất; khi hòa, dùng thứ tự ổn định của pandas.
+- Gom các dòng còn lại theo hóa đơn, sắp mã trong từng giao dịch và chỉ giữ giỏ hàng không rỗng.
 
-Local preprocessing produced 20,136 invoice transactions and 3,925 item IDs. These counts differ from the row count in the source workbook because the application uses invoices as baskets and removes cancellations/non-positive quantities. The report must use transaction count after this preprocessing when interpreting absolute `minsup`.
+Tiền xử lý cục bộ tạo 20.136 giao dịch hóa đơn và 3.925 mã item. Các số này khác tổng số dòng trong workbook nguồn vì ứng dụng xem mỗi hóa đơn là một giỏ hàng và loại hóa đơn hủy/số lượng không dương. Khi diễn giải `minsup` tuyệt đối, báo cáo phải dùng số giao dịch sau bước tiền xử lý này.
 
-Pilot application parameters: absolute `minsup=500`, inclusive support threshold, `minconf=0.3`. Eclat produced 231 frequent itemsets and 78 rules meeting minconf. The top-10 are saved in `results/online_retail_top10_minconf_0.3_minsup_500.txt`.
+Tham số chạy thử: `minsup=500` giao dịch, giữ itemset support bằng ngưỡng, `minconf=0.3`. Eclat tìm được 231 itemset phổ biến và 78 luật đạt minconf. Mười luật có lift cao nhất được lưu trong `results/online_retail_top10_minconf_0.3_minsup_500.txt`.
 
-This is a pilot result, not a causal claim. Lift indicates co-occurrence relative to independence and does not prove that purchasing one product causes another purchase. Cite the UCI dataset and report the preprocessing and license attribution.
+Đây là kết quả chạy thử, không phải kết luận nhân quả. Lift đo mức đồng xuất hiện so với giả định độc lập, không chứng minh mua một sản phẩm gây ra việc mua sản phẩm khác. Khi trích dẫn, ghi nguồn UCI, các bước tiền xử lý và giấy phép dữ liệu.

@@ -1,8 +1,8 @@
-# Benchmark data
+# Dữ liệu chuẩn (benchmark)
 
-Source repository: [stephent9/Lab1_Frequent_Itemset_Mining](https://huggingface.co/datasets/stephent9/Lab1_Frequent_Itemset_Mining). Its dataset card states MIT and says the benchmark files are sourced from the SPMF Data Mining Library and FIMI Repository. Files are stored locally for experiments but excluded from Git by `.gitignore`; download them again from the source URL for a fresh checkout.
+Kho lưu trữ nguồn: [stephent9/Lab1_Frequent_Itemset_Mining](https://huggingface.co/datasets/stephent9/Lab1_Frequent_Itemset_Mining). Thẻ dữ liệu ghi giấy phép MIT và cho biết các tệp benchmark được lấy từ SPMF Data Mining Library và FIMI Repository. Các tệp được lưu cục bộ để chạy thực nghiệm nhưng bị loại khỏi Git theo `.gitignore`; khi clone repo mới, tải lại từ URL nguồn.
 
-The parser validated these transaction counts and statistics:
+Bộ đọc dữ liệu đã xác minh số giao dịch và thống kê sau:
 
 | File | Transactions | Distinct items | Average width | SHA-256 |
 |---|---:|---:|---:|---|
@@ -12,6 +12,6 @@ The parser validated these transaction counts and statistics:
 | `T10I4D100K.txt` | 100,000 | 870 | 10.102 | `949983F61AA976D1B774474FADD31C5F15775B24728A5E7C8B79801822AB3F89` |
 | `mushroom.txt` | 8,416 | 119 | 23.000 | `3BC1159B06BAA231932810D1D58CBB958684BE88B6DAA8E3672F8D76C5F0EB98` |
 
-**Mushroom discrepancy:** `itemset.md` lists 8,124 transactions, but this SPMF/FIMI mirror contains 8,416. Do not mix its results with the 8,124-transaction variant. The current benchmark plan uses the four datasets whose counts match the assignment; Mushroom is retained locally for investigation only.
+**Sai khác của Mushroom:** `itemset.md` ghi 8.124 giao dịch, nhưng bản mirror SPMF/FIMI này có 8.416 giao dịch. Không gộp kết quả của bản này với biến thể 8.124 giao dịch. Kế hoạch hiện tại dùng bốn bộ dữ liệu có số giao dịch khớp yêu cầu; Mushroom chỉ được giữ cục bộ để kiểm tra thêm.
 
-Preprocessing: none beyond the project's parser, which ignores blank lines and the algorithm removes duplicate items within a transaction. The original transactions and order are retained; duplicate transactions remain distinct. All raw benchmark files are gitignored and must not be committed.
+Tiền xử lý: không có bước nào ngoài bộ đọc dữ liệu của dự án, vốn bỏ dòng trắng; thuật toán loại item trùng trong cùng một giao dịch. Giao dịch gốc và thứ tự của chúng được giữ nguyên; các giao dịch trùng vẫn được tính riêng. Các tệp benchmark gốc bị Git bỏ qua và không được commit.

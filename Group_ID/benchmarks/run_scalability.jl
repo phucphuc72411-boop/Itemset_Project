@@ -26,16 +26,16 @@ function append_benchmark_rows!(output, csv_path, fraction, transaction_count, m
 end
 
 function main(arguments::Vector{String})
-    length(arguments) in (1, 2, 3) || throw(ArgumentError("usage: julia --project=. benchmarks/run_scalability.jl DATASET.txt [SEED] [OUTPUT.csv]"))
+    length(arguments) in (1, 2, 3) || throw(ArgumentError("cú pháp: julia --project=. benchmarks/run_scalability.jl DATASET.txt [SEED] [OUTPUT.csv]"))
     project_root = dirname(@__DIR__)
     dataset_path = abspath(arguments[1])
-    isfile(dataset_path) || throw(ArgumentError("dataset does not exist: $dataset_path"))
+    isfile(dataset_path) || throw(ArgumentError("không tìm thấy tệp dữ liệu: $dataset_path"))
     seed = length(arguments) >= 2 ? parse(Int, arguments[2]) : 2026
     output_path = length(arguments) >= 3 ? abspath(arguments[3]) : joinpath(project_root, "results", "scalability.csv")
     mkpath(dirname(output_path))
 
     transactions = read_transactions(dataset_path)
-    isempty(transactions) && throw(ArgumentError("dataset must contain at least one transaction"))
+    isempty(transactions) && throw(ArgumentError("tệp dữ liệu phải có ít nhất một giao dịch"))
     sample_order = randperm(MersenneTwister(seed), length(transactions))
     runner_path = joinpath(@__DIR__, "run_benchmarks.jl")
 
@@ -55,18 +55,18 @@ function main(arguments::Vector{String})
                 vector_result = mine_eclat(subset_transactions, minsup)
                 bitvector_result = mine_eclat_bitvector(subset_transactions, minsup)
                 normalized_supports(vector_result) == normalized_supports(bitvector_result) ||
-                    throw(ErrorException("vector and BitVector differ at subset=$fraction%"))
+                    throw(ErrorException("vector và BitVector không khớp tại tập con=$fraction%"))
 
                 csv_path = joinpath(directory, "$(fraction)pct.csv")
                 command = `$(Base.julia_cmd()) --startup-file=no --project=$project_root $runner_path --input $subset_path --minsup $minsup --repeats 3 --output $csv_path`
                 run(command)
                 append_benchmark_rows!(output, csv_path, fraction, subset_count, minsup, seed)
-                println("subset=", fraction, "% transactions=", subset_count, " minsup=", minsup, " seed=", seed)
+                println("Tập con=", fraction, "% số giao dịch=", subset_count, " minsup=", minsup, " seed=", seed)
             end
         end
     end
 
-    println("Wrote scalability results to ", output_path)
+    println("Đã ghi kết quả khả năng mở rộng vào ", output_path)
     return 0
 end
 

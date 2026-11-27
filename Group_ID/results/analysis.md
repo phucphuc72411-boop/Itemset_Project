@@ -1,50 +1,50 @@
-# Measured results notes
+# Phân tích kết quả đo
 
-## Correctness
+## Độ đúng
 
-`spmf_correctness.csv` records the full 4-dataset × 5-threshold matrix. All 20 configurations matched itemsets and support exactly (0 mismatches). Output item IDs are sorted before comparison because SPMF may print itemsets in a different internal order.
+Tệp `spmf_correctness.csv` ghi đủ ma trận 4 bộ dữ liệu × 5 ngưỡng. Cả 20 cấu hình đều khớp chính xác itemset và support (không có sai khác). Trước khi so sánh, thứ tự item trong từng itemset được chuẩn hóa vì SPMF có thể in theo thứ tự nội bộ khác.
 
-## Output growth and representation trade-off
+## Số lượng đầu ra và đánh đổi cách biểu diễn
 
-As absolute `minsup` decreases, frequent-itemset output grows in every benchmark ladder: Retail 45 to 135, Chess 622 to 8,227, Accidents 31 to 529, and T10I4D100K 10 to 60. Median timing/allocation/RSS values are in each `*_summary.csv`.
+Khi `minsup` tuyệt đối giảm, số itemset phổ biến tăng trong cả bốn dãy benchmark: Retail từ 45 lên 135, Chess từ 622 lên 8.227, Accidents từ 31 lên 529 và T10I4D100K từ 10 lên 60. Trung vị thời gian/cấp phát/RSS nằm trong từng tệp `*_summary.csv`.
 
-On sparse Retail and T10I4D100K, sorted vector TID lists are generally faster and allocate less than BitVector. On dense Chess and Accidents, BitVector is substantially faster and allocates less. This supports a data-density-dependent choice; it does not support a universal claim that bitsets are always superior.
+Trên Retail và T10I4D100K thưa, danh sách TID dạng vector đã sắp thường nhanh hơn và cấp phát ít bộ nhớ hơn BitVector. Trên Chess và Accidents dày, BitVector nhanh hơn đáng kể và cấp phát ít hơn. Kết quả cho thấy lựa chọn cách biểu diễn phụ thuộc mật độ dữ liệu; không thể kết luận bitset luôn vượt trội.
 
-Representative median times (vector / BitVector):
+Thời gian trung vị tiêu biểu (vector / BitVector):
 
-| Dataset | Highest tested minsup | Lowest tested minsup | Interpretation |
+| Bộ dữ liệu | `minsup` cao nhất đã đo | `minsup` thấp nhất đã đo | Diễn giải |
 |---|---:|---:|---|
-| Retail | 0.0571 / 0.2535 s at 2,000 | 0.0895 / 0.2613 s at 1,000 | Vector is about 3-4x faster on this sparse input. |
-| Chess | 0.0139 / 0.00315 s at 2,877 | 0.2154 / 0.00421 s at 2,557 | BitVector is about 4-51x faster as output grows on dense input. |
-| Accidents | 0.604 / 0.571 s at 306,165 | 3.112 / 0.572 s at 238,128 | BitVector gains from near parity to about 5.4x faster at the lower threshold. |
-| T10I4D100K | 0.0402 / 0.0742 s at 5,000 | 0.1104 / 0.1577 s at 3,000 | Vector remains faster on this sparse synthetic input. |
+| Retail | 0,0571 / 0,2535 giây tại 2.000 | 0,0895 / 0,2613 giây tại 1.000 | Vector nhanh hơn khoảng 3–4 lần trên dữ liệu thưa này. |
+| Chess | 0,0139 / 0,00315 giây tại 2.877 | 0,2154 / 0,00421 giây tại 2.557 | BitVector nhanh hơn khoảng 4–51 lần khi số đầu ra tăng. |
+| Accidents | 0,604 / 0,571 giây tại 306.165 | 3,112 / 0,572 giây tại 238.128 | BitVector từ gần ngang bằng đến nhanh hơn khoảng 5,4 lần ở ngưỡng thấp. |
+| T10I4D100K | 0,0402 / 0,0742 giây tại 5.000 | 0,1104 / 0,1577 giây tại 3.000 | Vector vẫn nhanh hơn trên dữ liệu tổng hợp thưa này. |
 
-These are machine-specific measurements; inspect all repeats in `*_variants.csv` and medians in `*_summary.csv` before drawing conclusions.
+Đây là số đo phụ thuộc máy và runtime; xem mọi lần lặp ở `*_variants.csv` và trung vị ở `*_summary.csv` trước khi kết luận.
 
-SPMF-reported time/memory is recorded separately in `spmf_correctness.csv`. Accidents shows notably high SPMF memory in this environment (about 1.28 to 3.79 GB across selected thresholds); these figures are the SPMF/JVM's own report and must not be conflated with Julia process peak RSS.
+Thời gian/bộ nhớ do SPMF báo được ghi riêng trong `spmf_correctness.csv`. Accidents có số đo bộ nhớ SPMF cao trong môi trường này (khoảng 1,28–3,79 GB tại các ngưỡng được chọn). Đây là số liệu do SPMF/JVM báo, không được đồng nhất với RSS đỉnh của tiến trình Julia.
 
-## Scalability protocol
+## Quy trình đo khả năng mở rộng
 
-`retail_scalability.csv` uses a seeded random permutation (`seed=2026`) and nested transaction samples of 10%, 25%, 50%, 75%, and 100%. For each subset, absolute `minsup = ceil(0.10 * subset_transaction_count)`. This keeps the support fraction fixed while the application convention and CLI continue to use an absolute transaction count. The table stores both the absolute count and seed. Vector median time grows from about 4.1 ms at 8,817 transactions to about 58.4 ms at 88,162; BitVector grows from about 9.8 ms to about 255 ms on this sparse dataset.
+`retail_scalability.csv` dùng hoán vị ngẫu nhiên có seed cố định (`seed=2026`) và các mẫu giao dịch lồng nhau ở mức 10%, 25%, 50%, 75% và 100%. Với mỗi tập con, `minsup = ceil(0,10 × số giao dịch trong tập con)`. Cách đặt này giữ tỷ lệ support không đổi trong khi giao diện dòng lệnh vẫn nhận `minsup` là số giao dịch tuyệt đối. CSV lưu cả ngưỡng tuyệt đối và seed. Trên Retail, thời gian trung vị của vector tăng từ khoảng 4,1 ms với 8.817 giao dịch lên 58,4 ms với 88.162 giao dịch; BitVector tăng từ khoảng 9,8 ms lên 255 ms.
 
-## Width experiment
+## Thử nghiệm độ rộng giao dịch
 
-`run_width_experiment.jl` keeps 20,000 transactions, 1,000 possible items, and absolute `minsup=200` fixed, while generating transaction widths 10, 20, 40, and 80 from deterministic seeds derived from 2026. Results are in `transaction_width.csv`. Median vector time rises from about 0.28 s at width 10 to 7.93 s at width 80; BitVector is about 0.18 s at width 10 and 0.70 s at width 80. Output count changes from 513 to 1,000 by width 20, then stays at 1,000, so width 20/40/80 comparisons hold output size constant while intersection input size grows. Interpret both runtime and output size.
+`run_width_experiment.jl` giữ cố định 20.000 giao dịch, 1.000 item có thể có và `minsup=200`; độ rộng giao dịch được sinh ở các mức 10, 20, 40 và 80 với seed xác định từ 2026. Kết quả nằm trong `transaction_width.csv`. Thời gian trung vị vector tăng từ khoảng 0,28 giây ở độ rộng 10 lên 7,93 giây ở độ rộng 80; BitVector tăng từ khoảng 0,18 lên 0,70 giây. Số itemset đầu ra tăng từ 513 lên 1.000 ở độ rộng 20 rồi giữ nguyên. Do đó, so sánh độ rộng 20/40/80 giữ nguyên số đầu ra trong khi kích thước đầu vào cho phép giao tăng. Cần xem xét đồng thời thời gian và số đầu ra.
 
-## Follow-on optimization directions
+## Hướng tối ưu tiếp theo
 
-1. Add an adaptive tidset representation chosen from measured density/size. Use vector intersections for sparse tidsets and BitVector intersections for dense/long tidsets; determine the switch point empirically per machine and verify exact parity.
-2. Reduce allocation in the BitVector path by reusing intersection buffers or introducing a carefully managed bit-vector pool. Accidents shows materially lower allocated bytes for BitVector than vector, but total allocations still grow with transactions and recursion.
-3. For sparse data, evaluate galloping intersection when tidset lengths differ substantially; retain the current two-pointer intersection as a baseline and compare with the same correctness fixture.
+1. Chọn biểu diễn tập TID thích ứng theo mật độ/kích thước đo được: dùng vector cho tập thưa và BitVector cho tập dày/dài; xác định ngưỡng chuyển đổi bằng thực nghiệm trên từng máy và kiểm tra kết quả tương đương tuyệt đối.
+2. Giảm cấp phát trên nhánh BitVector bằng cách tái sử dụng vùng đệm giao hoặc thiết kế pool bitset có quản lý chặt. Accidents cho thấy BitVector giảm đáng kể số byte cấp phát so với vector, nhưng tổng cấp phát vẫn tăng theo số giao dịch và độ sâu đệ quy.
+3. Với dữ liệu thưa, thử phép giao kiểu galloping khi độ dài hai TID-list chênh lệch lớn; giữ phép giao hai con trỏ hiện tại làm baseline và so trên cùng fixture kiểm thử.
 
-These are next experiments, not implemented claims.
+Đây là hướng thử nghiệm tiếp theo, không phải tính năng đã triển khai.
 
-## Basket-rule pilot
+## Chạy thử luật giỏ hàng
 
-The UCI Online Retail application uses 20,136 invoice baskets after its documented filters. With absolute `minsup=500` and inclusive `minconf=0.3`, Eclat produced 231 frequent itemsets and 78 rules. The saved top-10 includes Regency tea cup/saucer products; highest observed lift is about 18.55. Explain as co-purchase association, not causation.
+Ứng dụng UCI Online Retail có 20.136 giỏ hóa đơn sau các bộ lọc đã mô tả. Với `minsup=500` và `minconf=0,3` (đều tính cả trường hợp đúng ngưỡng), Eclat tìm 231 itemset phổ biến và 78 luật. Trong 10 luật có lift cao nhất có các mặt hàng tách trà Regency; lift lớn nhất xấp xỉ 18,55. Diễn giải là mối liên hệ đồng mua, không phải quan hệ nhân quả.
 
-## Protein k-mer application
+## Ứng dụng k-mer protein
 
-`data/application/hemoglobin/hemoglobin_mammals.fasta` pins eight reviewed UniProtKB/Swiss-Prot records (3 alpha and 5 beta) from human, cattle, wild yak, and mouse. The snapshot SHA-256 is recorded in its README. Each protein is a transaction and each distinct canonical trimer is an item; ambiguous-residue windows are skipped. At `k=3`, `minsup=2` per group, and maximum itemset length 2, the run produced 448 unique trimers, 6,779 alpha itemsets, and 15,402 beta itemsets. Outputs are in `hemoglobin_k3_minsup2/`.
+`data/application/hemoglobin/hemoglobin_mammals.fasta` cố định tám bản ghi UniProtKB/Swiss-Prot đã duyệt (3 alpha và 5 beta) từ người, bò, bò yak hoang dã và chuột. Mã băm snapshot được ghi trong README dữ liệu. Mỗi protein là một giao dịch; mỗi bộ ba k-mer chuẩn phân biệt là một item; bỏ qua cửa sổ có amino acid mơ hồ. Với `k=3`, `minsup=2` áp dụng riêng mỗi nhóm và độ dài itemset tối đa bằng 2, lần chạy tạo 448 k-mer phân biệt, 6.779 itemset alpha và 15.402 itemset beta. Kết quả nằm trong `hemoglobin_k3_minsup2/`.
 
-Some group-discriminating trimers include `AAW` (alpha 3/3, beta 0/5) and `AHG` (alpha 0/3, beta 5/5). These are descriptive of this small, unbalanced accession snapshot only. The support ratios are not population estimates and k-mer co-occurrence does not establish biochemical function or causality. The pair limit avoids enumerating the exponentially many subsets formed by highly conserved sequences; the Eclat API remains unlimited by default for other uses.
+Một số bộ ba phân biệt nhóm gồm `AAW` (alpha 3/3, beta 0/5) và `AHG` (alpha 0/3, beta 5/5). Đây chỉ là mô tả snapshot nhỏ và mất cân bằng; tỷ lệ support không phải ước lượng quần thể, còn sự đồng xuất hiện của k-mer không chứng minh chức năng sinh hóa hay quan hệ nhân quả. Giới hạn cặp tránh liệt kê số lượng tập con tăng theo hàm mũ trên chuỗi bảo tồn cao; API Eclat vẫn không giới hạn độ dài theo mặc định trong các trường hợp khác.

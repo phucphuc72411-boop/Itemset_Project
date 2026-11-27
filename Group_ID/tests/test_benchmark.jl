@@ -1,4 +1,4 @@
-@testset "Vector and BitVector benchmark smoke check" begin
+@testset "Kiểm tra nhanh benchmark vector/BitVector" begin
 	transactions = [
 		[1, 2, 4],
 		[1, 2, 3],

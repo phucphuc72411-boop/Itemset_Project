@@ -44,17 +44,17 @@ end
 """
     association_rules(patterns, transaction_count; minconf=0.5)
 
-Generate all rules `A => B` from frequent itemsets where A and B are nonempty,
-disjoint, and A union B is frequent. `minconf` is inclusive and must be in [0, 1].
-The result is sorted by descending lift with deterministic tie-breaks.
+Sinh các luật `A => B` từ itemset phổ biến, trong đó A và B không rỗng, không giao
+nhau và hợp của chúng phổ biến. `minconf` được tính gồm cả biên và phải thuộc [0, 1].
+Kết quả sắp theo lift giảm dần, với quy tắc phá hòa xác định.
 """
 function association_rules(
     patterns::AbstractVector{ItemsetSupport},
     transaction_count::Integer;
     minconf::Real=0.5,
 )
-    transaction_count > 0 || throw(ArgumentError("transaction_count must be positive"))
-    0 <= minconf <= 1 || throw(ArgumentError("minconf must be between 0 and 1"))
+    transaction_count > 0 || throw(ArgumentError("transaction_count phải là số giao dịch dương"))
+    0 <= minconf <= 1 || throw(ArgumentError("minconf phải nằm trong khoảng 0 đến 1"))
 
     supports = Dict(Tuple(pattern.items) => pattern.support for pattern in patterns)
     rules = AssociationRule[]
@@ -68,8 +68,8 @@ function association_rules(
             consequent = Int[item for item in pattern.items if !(item in antecedent)]
             antecedent_support = get(supports, Tuple(antecedent), 0)
             consequent_support = get(supports, Tuple(consequent), 0)
-            antecedent_support > 0 || throw(ArgumentError("missing support for rule antecedent"))
-            consequent_support > 0 || throw(ArgumentError("missing support for rule consequent"))
+            antecedent_support > 0 || throw(ArgumentError("thiếu support của vế tiền đề"))
+            consequent_support > 0 || throw(ArgumentError("thiếu support của vế hệ quả"))
 
             confidence = full_support / antecedent_support
             confidence >= minconf || continue
@@ -93,7 +93,7 @@ function write_rules(
 	limit::Integer=10,
 	item_names::AbstractDict{Int,<:AbstractString}=Dict{Int,String}(),
 )
-    limit >= 0 || throw(ArgumentError("limit must be nonnegative"))
+    limit >= 0 || throw(ArgumentError("limit phải không âm"))
     open(path, "w") do output
         for rule in Iterators.take(rules, limit)
             antecedent = _format_rule_items(rule.antecedent, item_names)

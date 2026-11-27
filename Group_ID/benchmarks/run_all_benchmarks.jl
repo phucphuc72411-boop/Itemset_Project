@@ -12,9 +12,9 @@ datasets = (
 
 for (label, filename, minsup_values) in datasets
     input_path = joinpath(project_root, "data", "benchmark", filename)
-    isfile(input_path) || error("Missing benchmark dataset: $input_path")
+    isfile(input_path) || error("Không tìm thấy tệp benchmark: $input_path")
     output_path = joinpath(results_directory, "$(label)_variants.csv")
-    println("Starting ", label, " benchmark ladder")
+    println("Bắt đầu đo dãy benchmark: ", label)
     flush(stdout)
     command = `$(Base.julia_cmd()) --startup-file=no --project=$project_root $runner_path --input $input_path --minsup $minsup_values --repeats 3 --output $output_path`
     run(command)

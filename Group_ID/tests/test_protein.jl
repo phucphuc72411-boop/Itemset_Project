@@ -1,4 +1,4 @@
-@testset "Protein FASTA parsing and k-mer encoding" begin
+@testset "Đọc FASTA protein và mã hóa k-mer" begin
 	@test protein_kmers("AAAAA", 3) == ["AAA"]
 	@test protein_kmers("ACXDE", 2) == ["AC", "DE"]
 	@test isempty(protein_kmers("ACD", 4))

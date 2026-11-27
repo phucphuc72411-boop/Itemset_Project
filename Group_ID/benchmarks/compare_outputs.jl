@@ -5,14 +5,14 @@ function read_pattern_map(path::AbstractString)
         isnothing(match_result) && continue
         items = sort!(parse.(Int, split(match_result.captures[1])))
         key = Tuple(items)
-        haskey(patterns, key) && throw(ArgumentError("duplicate itemset in $path at line $line_number"))
+        haskey(patterns, key) && throw(ArgumentError("itemset bị trùng trong $path ở dòng $line_number"))
         patterns[key] = parse(Int, match_result.captures[2])
     end
     return patterns
 end
 
 function main(arguments::Vector{String})
-    length(arguments) == 2 || throw(ArgumentError("usage: julia benchmarks/compare_outputs.jl OUR_OUTPUT.txt SPMF_OUTPUT.txt"))
+    length(arguments) == 2 || throw(ArgumentError("cú pháp: julia benchmarks/compare_outputs.jl OUR_OUTPUT.txt SPMF_OUTPUT.txt"))
     ours = read_pattern_map(arguments[1])
     reference = read_pattern_map(arguments[2])
     mismatches = Tuple{Vararg{Int}}[]
@@ -22,10 +22,10 @@ function main(arguments::Vector{String})
     end
 
     matched = length(union(keys(ours), keys(reference))) - length(mismatches)
-    println("ours=", length(ours), " SPMF=", length(reference), " matched=", matched, " mismatches=", length(mismatches))
+    println("Kết quả đối chiếu: ours=", length(ours), " SPMF=", length(reference), " matched=", matched, " mismatches=", length(mismatches))
     if !isempty(mismatches)
         for itemset in Iterators.take(sort!(mismatches), 20)
-            println(join(itemset, ' '), " ours=", get(ours, itemset, "missing"), " SPMF=", get(reference, itemset, "missing"))
+            println(join(itemset, ' '), " nhóm=", get(ours, itemset, "thiếu"), " SPMF=", get(reference, itemset, "thiếu"))
         end
         return 1
     end

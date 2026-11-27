@@ -1,5 +1,5 @@
-# Toy data and reference output
+# Dữ liệu toy và đầu ra tham chiếu
 
-`toy_transactions.txt` contains five transactions. At absolute `minsup = 2`, SPMF Eclat v2.65 (from the official SPMF v2.69 release JAR) was run with `30%`, which maps to the absolute threshold 2 on five transactions. Its result is saved in `spmf_eclat_minsup2.txt`.
+`toy_transactions.txt` có năm giao dịch. Với `minsup = 2` tuyệt đối, SPMF Eclat v2.65 (trong JAR phát hành chính thức SPMF v2.69) được chạy với ngưỡng `30%`, tương ứng ngưỡng tuyệt đối 2 trên năm giao dịch. Kết quả được lưu trong `spmf_eclat_minsup2.txt`.
 
-The project CLI output was normalized and compared itemset-by-itemset and support-by-support with SPMF: 7/7 itemsets matched, with 0 mismatches. The full assignment still requires comparing on the benchmark datasets; this fixture only verifies the toy case and boundary semantics.
+Đầu ra CLI của dự án được chuẩn hóa, sau đó so sánh từng itemset và support với SPMF: khớp 7/7 itemset, không có sai khác. Bài tập vẫn yêu cầu đối chiếu trên các bộ dữ liệu chuẩn; fixture này chỉ xác minh trường hợp toy và các quy ước biên.

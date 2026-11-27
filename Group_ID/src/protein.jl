@@ -11,13 +11,13 @@ const _VALID_FASTA_AMINO_ACIDS = union(_CANONICAL_AMINO_ACIDS, Set("BXZJUO"))
 function _normalize_protein_sequence(sequence::AbstractString)
 	normalized = uppercase(replace(sequence, r"\s+" => ""))
 	all(residue -> residue in _VALID_FASTA_AMINO_ACIDS, normalized) ||
-		throw(ArgumentError("protein sequence contains an invalid amino-acid symbol"))
+		throw(ArgumentError("chuỗi protein chứa ký hiệu amino acid không hợp lệ"))
 	return normalized
 end
 
 function _fasta_record(header::AbstractString, raw_sequence::String, line_number::Int)
 	fields = split(header[2:end]; limit=2)
-	 isempty(fields) && throw(ArgumentError("empty FASTA header at line $line_number"))
+	 isempty(fields) && throw(ArgumentError("header FASTA rỗng ở dòng $line_number"))
 	identifier_parts = split(first(fields), '|')
 	accession = length(identifier_parts) >= 2 ? identifier_parts[2] : first(identifier_parts)
 	description = length(fields) == 2 ? fields[2] : ""
@@ -26,12 +26,12 @@ function _fasta_record(header::AbstractString, raw_sequence::String, line_number
 	elseif occursin(r"hemoglobin subunit beta|GN=HBB|GN=Hbb-b"i, header)
 		"beta"
 	else
-		throw(ArgumentError("FASTA record is not a recognized hemoglobin alpha/beta sequence at line $line_number"))
+		throw(ArgumentError("bản ghi FASTA không được nhận diện là chuỗi hemoglobin alpha/beta ở dòng $line_number"))
 	end
 	organism_match = match(r"\bOS=(.+?)(?=\s+(?:OX|GN|PE|SV)=|$)", header)
 	organism = isnothing(organism_match) ? "unknown" : strip(organism_match.captures[1])
 	sequence = _normalize_protein_sequence(raw_sequence)
-	isempty(sequence) && throw(ArgumentError("empty protein sequence at line $line_number"))
+	isempty(sequence) && throw(ArgumentError("chuỗi protein rỗng ở dòng $line_number"))
 	return ProteinSequence(accession, group, organism, sequence)
 end
 
@@ -51,7 +51,7 @@ function read_protein_fasta(path::AbstractString)::Vector{ProteinSequence}
 				header = line
 				header_line = line_number
 			else
-				isnothing(header) && throw(ArgumentError("sequence data before FASTA header at line $line_number"))
+				isnothing(header) && throw(ArgumentError("dữ liệu chuỗi xuất hiện trước header FASTA ở dòng $line_number"))
 				write(sequence_buffer, line)
 			end
 		end
@@ -59,14 +59,14 @@ function read_protein_fasta(path::AbstractString)::Vector{ProteinSequence}
 	if !isnothing(header)
 		push!(records, _fasta_record(header, String(take!(sequence_buffer)), header_line))
 	end
-	isempty(records) && throw(ArgumentError("FASTA file contains no protein records"))
+	isempty(records) && throw(ArgumentError("tệp FASTA không có bản ghi protein"))
 	length(unique(record.accession for record in records)) == length(records) ||
-		throw(ArgumentError("FASTA file contains duplicate accessions"))
+		throw(ArgumentError("tệp FASTA có accession bị trùng"))
 	return records
 end
 
 function protein_kmers(sequence::AbstractString, k::Integer)::Vector{String}
-	k > 0 || throw(ArgumentError("k must be a positive integer"))
+	k > 0 || throw(ArgumentError("k phải là số nguyên dương"))
 	normalized = _normalize_protein_sequence(sequence)
 	residues = collect(normalized)
 	k > length(residues) && return String[]
@@ -80,7 +80,7 @@ function protein_kmers(sequence::AbstractString, k::Integer)::Vector{String}
 end
 
 function encode_protein_kmers(records::AbstractVector{ProteinSequence}, k::Integer)
-	k > 0 || throw(ArgumentError("k must be a positive integer"))
+	k > 0 || throw(ArgumentError("k phải là số nguyên dương"))
 	per_protein = [protein_kmers(record.sequence, k) for record in records]
 	kmer_names = sort!(unique!(String[kmer for kmers in per_protein for kmer in kmers]))
 	item_ids = Dict(kmer => item for (item, kmer) in enumerate(kmer_names))

@@ -1,5 +1,14 @@
 # Eclat: đặc tả triển khai của nhóm
 
+## Quy ước thuật ngữ
+
+- **Support (độ hỗ trợ):** số giao dịch chứa itemset.
+- **Min support / minsup (ngưỡng support tối thiểu):** số giao dịch nhỏ nhất để itemset được xem là phổ biến.
+- **TID (transaction identifier, mã giao dịch):** số thứ tự của một giao dịch.
+- **TID-list (danh sách TID):** tập mã giao dịch chứa một itemset.
+- **Prefix class (lớp tiền tố):** nhóm các phần mở rộng cùng chia sẻ một tiền tố.
+- **BitVector (vector bit):** biểu diễn TID-list bằng một bit cho mỗi giao dịch.
+
 ## Định nghĩa
 
 Cho cơ sở giao dịch `D = {T1, ..., TN}` và ngưỡng nguyên dương `minsup`. Support của itemset `X` là số giao dịch chứa toàn bộ item trong `X`. `X` là phổ biến khi `support(X) >= minsup`. Cài đặt dùng support tuyệt đối; giao dịch trùng vẫn có TID riêng.
@@ -45,15 +54,15 @@ MINE-PREFIX(P, E, minsup, max_len, OUTPUT):
 
 ## Lý do đúng và tỉa nhánh
 
-Vertical list cho itemset `X` bằng giao TID của các item trong `X`; độ dài list (hoặc số bit bật) chính là support. Khi nối `q` vào prefix `P union {i}`, support của ứng viên là `T(P union {i}) intersect T(P union {q})`. Vì support không tăng khi thêm item, ứng viên có support dưới `minsup` không thể sinh một tập mở rộng phổ biến, nên được loại khỏi prefix class tiếp theo. Chỉ mở rộng với item đứng sau `i` tạo một thứ tự chuẩn, tránh sinh lặp itemset. Việc ghi mọi node được thăm bảo đảm kết quả chứa cả frequent itemset không maximal.
+Danh sách TID dọc của itemset `X` là giao các TID-list của từng item trong `X`; độ dài danh sách (hoặc số bit bật) chính là support. Khi nối `q` vào tiền tố `P ∪ {i}`, support của ứng viên là giao `T(P ∪ {i}) ∩ T(P ∪ {q})`. Vì support không tăng khi thêm item, ứng viên có support dưới `minsup` không thể sinh một tập mở rộng phổ biến, nên được loại khỏi lớp tiền tố tiếp theo. Chỉ mở rộng với item đứng sau `i` tạo một thứ tự chuẩn, tránh sinh lặp itemset. Việc ghi mọi nút được thăm bảo đảm kết quả chứa cả itemset phổ biến không cực đại.
 
 Support bằng đúng ngưỡng vẫn được giữ. `max_len` là giới hạn tùy chọn để ứng dụng có thể giới hạn kích thước mẫu; mặc định không giới hạn nên giữ đầy đủ hành vi FIM. Item trùng trong một giao dịch chỉ đóng góp một lần; các giao dịch trùng nhau vẫn đóng góp các TID khác nhau.
 
 ## Chi phí tính toán
 
-Gọi `S` là tổng số item phân biệt trong các giao dịch sau chuẩn hóa, `N` là số giao dịch, `m` là số item frequent đơn, và `K` là số itemset được xuất. Chuẩn hóa từng giao dịch bằng sắp xếp tốn tổng cộng tối đa `O(sum_t |T_t| log |T_t|)`; dựng vertical lists tốn `O(S)` thời gian và `O(S)` phần tử TID. Một phép giao vector tốn `O(|L| + |R|)` thời gian và tối đa `O(min(|L|, |R|))` bộ nhớ cho kết quả. BitVector dùng xấp xỉ `N` bit cho mỗi TID-set; AND chạy trên các word của bitset, còn support cần đếm bit bật.
+Gọi `S` là tổng số item phân biệt trong các giao dịch sau chuẩn hóa, `N` là số giao dịch, `m` là số item phổ biến đơn, và `K` là số itemset được xuất. Chuẩn hóa từng giao dịch bằng sắp xếp tốn tổng cộng tối đa `O(∑ₜ |Tₜ| log |Tₜ|)`; dựng danh sách TID dọc tốn `O(S)` thời gian và `O(S)` phần tử TID. Một phép giao vector tốn `O(|L| + |R|)` thời gian và tối đa `O(min(|L|, |R|))` bộ nhớ cho kết quả. Vector bit dùng xấp xỉ `N` bit cho mỗi tập TID; phép AND chạy trên các từ bit, còn support cần đếm bit bật.
 
-Thời gian khai thác phụ thuộc vào số ứng viên được duyệt, kích thước các TID-set và số giao cần thực hiện; trong trường hợp xấu nhất có thể có `2^m - 1` itemset. Nếu giới hạn độ dài `L`, số itemset đầu ra tối đa là `sum_{r=1}^{min(L,m)} binomial(m,r)`. Vì vậy giảm minsup hoặc tăng độ dày dữ liệu có thể làm chi phí tăng mạnh. Đây là cận theo không gian đầu ra, không phải dự đoán thời gian thực tế; benchmark của repo đo riêng từng dataset/threshold.
+Thời gian khai thác phụ thuộc vào số ứng viên được duyệt, kích thước các tập TID và số phép giao cần thực hiện; trong trường hợp xấu nhất có thể có `2^m - 1` itemset. Nếu giới hạn độ dài `L`, số itemset đầu ra tối đa là `∑ᵣ₌₁^min(L,m) C(m,r)`. Vì vậy giảm `minsup` hoặc tăng độ dày dữ liệu có thể làm chi phí tăng mạnh. Đây là cận theo không gian đầu ra, không phải dự đoán thời gian thực tế; các bộ dữ liệu chuẩn của repo được đo riêng theo từng ngưỡng.
 
 ## Tham khảo
 

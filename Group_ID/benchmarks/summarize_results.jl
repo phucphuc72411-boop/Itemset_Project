@@ -7,11 +7,11 @@ end
 function summarize(input_path::String, output_path::String)
     groups = Dict{Tuple{String,Int,String},Vector{NTuple{4,Float64}}}()
     lines = readlines(input_path)
-    isempty(lines) && throw(ArgumentError("benchmark input is empty"))
+    isempty(lines) && throw(ArgumentError("tệp dữ liệu benchmark rỗng"))
 
     for line in Iterators.drop(lines, 1)
         fields = split(line, ',')
-        length(fields) == 8 || throw(ArgumentError("invalid benchmark CSV row: $line"))
+        length(fields) == 8 || throw(ArgumentError("dòng CSV benchmark không hợp lệ: $line"))
         key = (fields[1], parse(Int, fields[2]), fields[3])
         values = (parse(Float64, fields[5]), parse(Float64, fields[6]), parse(Float64, fields[7]), parse(Float64, fields[8]))
         push!(get!(groups, key, NTuple{4,Float64}[]), values)
@@ -25,12 +25,12 @@ function summarize(input_path::String, output_path::String)
             println(output, key[1], ',', key[2], ',', key[3], ',', medians[1], ',', medians[2], ',', medians[3], ',', Int(round(medians[4])))
         end
     end
-    println("Wrote summary to ", output_path)
+    println("Đã ghi bảng trung vị vào ", output_path)
     return 0
 end
 
 function main(arguments::Vector{String})
-    length(arguments) in (1, 2) || throw(ArgumentError("usage: julia benchmarks/summarize_results.jl INPUT.csv [OUTPUT.csv]"))
+    length(arguments) in (1, 2) || throw(ArgumentError("cú pháp: julia benchmarks/summarize_results.jl INPUT.csv [OUTPUT.csv]"))
     input_path = abspath(arguments[1])
     output_path = length(arguments) == 2 ? abspath(arguments[2]) : joinpath(dirname(input_path), "summary.csv")
     return summarize(input_path, output_path)

@@ -1,7 +1,7 @@
 using EclatProject
 
 function usage()
-	println(stderr, "Usage: julia --project=. apps/protein_motifs.jl --k SIZE --minsup COUNT INPUT.fasta OUTPUT_DIR")
+	println(stderr, "Cú pháp: julia --project=. apps/protein_motifs.jl --k SIZE --minsup COUNT INPUT.fasta OUTPUT_DIR")
 end
 
 function write_protein_itemsets(path, patterns, item_names, group_size, group)
@@ -40,7 +40,7 @@ function main(arguments::Vector{String})
 	k = tryparse(Int, arguments[2])
 	minsup = tryparse(Int, arguments[4])
 	if isnothing(k) || k <= 0 || isnothing(minsup) || minsup <= 0
-		println(stderr, "k and minsup must be positive integers")
+		println(stderr, "k và minsup phải là số nguyên dương")
 		usage()
 		return 2
 	end
@@ -50,7 +50,7 @@ function main(arguments::Vector{String})
 		records = read_protein_fasta(input_path)
 		groups = ("alpha", "beta")
 		group_indices = Dict(group => findall(record -> record.group == group, records) for group in groups)
-		all(!isempty(group_indices[group]) for group in groups) || throw(ArgumentError("input must contain both alpha and beta records"))
+		all(!isempty(group_indices[group]) for group in groups) || throw(ArgumentError("đầu vào phải có cả bản ghi alpha và beta"))
 		encoded = encode_protein_kmers(records, k)
 		group_patterns = Dict{String,Vector{ItemsetSupport}}()
 		group_supports = Dict{String,Dict{String,Int}}()
@@ -76,14 +76,14 @@ function main(arguments::Vector{String})
 
 		comparison_path = joinpath(output_dir, "kmer_support_comparison.tsv")
 		write_kmer_comparison(comparison_path, group_supports["alpha"], group_supports["beta"], length(group_indices["alpha"]), length(group_indices["beta"]))
-		println("Protein records: ", length(records))
-		println("Alpha records: ", length(group_indices["alpha"]))
-		println("Beta records: ", length(group_indices["beta"]))
-		println("Unique ", k, "-mers: ", length(encoded.item_names))
-		println("Maximum itemset length: 2")
-		println("Alpha frequent itemsets: ", length(group_patterns["alpha"]))
-		println("Beta frequent itemsets: ", length(group_patterns["beta"]))
-		println("Output directory: ", output_dir)
+		println("Số bản ghi protein: ", length(records))
+		println("Số bản ghi alpha: ", length(group_indices["alpha"]))
+		println("Số bản ghi beta: ", length(group_indices["beta"]))
+		println("Số k-mer ", k, " phân biệt: ", length(encoded.item_names))
+		println("Độ dài itemset tối đa: 2")
+		println("Số itemset phổ biến alpha: ", length(group_patterns["alpha"]))
+		println("Số itemset phổ biến beta: ", length(group_patterns["beta"]))
+		println("Thư mục đầu ra: ", output_dir)
 		return 0
 	catch error
 		showerror(stderr, error)

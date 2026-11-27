@@ -1,7 +1,7 @@
 using Test
 using EclatProject
 
-@testset "Project scaffold smoke test" begin
+@testset "Kiểm tra khởi tạo dự án" begin
     @test isdefined(EclatProject, :mine_eclat)
 end
 

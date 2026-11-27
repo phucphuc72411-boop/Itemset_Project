@@ -6,8 +6,8 @@ function parse_options(arguments)
     index = 1
     while index <= length(arguments)
         key = arguments[index]
-        startswith(key, "--") || throw(ArgumentError("unexpected argument: $key"))
-        index < length(arguments) || throw(ArgumentError("missing value for $key"))
+        startswith(key, "--") || throw(ArgumentError("đối số không được nhận diện: $key"))
+        index < length(arguments) || throw(ArgumentError("thiếu giá trị cho $key"))
         options[key] = arguments[index + 1]
         index += 2
     end
@@ -18,7 +18,7 @@ function run_worker(variant::String, minsup_text::String, input_path::String)
     minsup = parse(Int, minsup_text)
     transactions = read_transactions(input_path)
     miner = variant == "vector" ? mine_eclat : variant == "bitvector" ? mine_eclat_bitvector :
-        throw(ArgumentError("variant must be vector or bitvector"))
+        throw(ArgumentError("variant phải là vector hoặc bitvector"))
 
     miner(transactions, minsup)
     GC.gc()
@@ -30,14 +30,14 @@ end
 function run_parent(options::Dict{String,String})
     required = ("--input", "--minsup")
     all(key -> haskey(options, key), required) ||
-        throw(ArgumentError("usage: julia --project=. benchmarks/run_benchmarks.jl --input FILE --minsup N[,N...] [--repeats N] [--output FILE]"))
+        throw(ArgumentError("cú pháp: julia --project=. benchmarks/run_benchmarks.jl --input FILE --minsup N[,N...] [--repeats N] [--output FILE]"))
 
     input_path = abspath(options["--input"])
-    isfile(input_path) || throw(ArgumentError("input file does not exist: $input_path"))
+    isfile(input_path) || throw(ArgumentError("không tìm thấy tệp đầu vào: $input_path"))
     minsups = parse.(Int, split(options["--minsup"], ','))
-    all(>(0), minsups) || throw(ArgumentError("all minsup values must be positive"))
+    all(>(0), minsups) || throw(ArgumentError("mọi giá trị minsup phải dương"))
     repeats = parse(Int, get(options, "--repeats", "3"))
-    repeats > 0 || throw(ArgumentError("repeats must be positive"))
+    repeats > 0 || throw(ArgumentError("repeats phải là số dương"))
     output_path = abspath(get(options, "--output", "benchmark_results.csv"))
     project_root = dirname(@__DIR__)
     script_path = abspath(@__FILE__)
@@ -53,14 +53,14 @@ function run_parent(options::Dict{String,String})
         end
     end
 
-    println("Wrote benchmark rows to ", output_path)
+    println("Đã ghi các dòng benchmark vào ", output_path)
     return 0
 end
 
 function main(arguments::Vector{String})
     try
         if !isempty(arguments) && arguments[1] == "--worker"
-            length(arguments) == 4 || throw(ArgumentError("worker requires variant, minsup, and input"))
+            length(arguments) == 4 || throw(ArgumentError("worker cần variant, minsup và tệp đầu vào"))
             return run_worker(arguments[2], arguments[3], arguments[4])
         end
         return run_parent(parse_options(arguments))

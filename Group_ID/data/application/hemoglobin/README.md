@@ -1,6 +1,6 @@
-# Hemoglobin k-mer application data
+# Dữ liệu ứng dụng k-mer hemoglobin
 
-The snapshot contains eight UniProtKB/Swiss-Prot (reviewed) mammalian hemoglobin records: three alpha chains and five beta chains, from human, cattle, wild yak, and mouse. The source records were retrieved on 2026-11-27 from the official UniProt REST FASTA endpoints:
+Snapshot chứa tám bản ghi hemoglobin động vật có vú đã được duyệt (reviewed) từ UniProtKB/Swiss-Prot: ba chuỗi alpha và năm chuỗi beta, thuộc người, bò, bò yak hoang dã và chuột. Các bản ghi được lấy ngày 2026-11-27 từ các endpoint FASTA REST chính thức của UniProt:
 
 - `https://rest.uniprot.org/uniprotkb/P69905.fasta`
 - `https://rest.uniprot.org/uniprotkb/P01966.fasta`
@@ -11,13 +11,14 @@ The snapshot contains eight UniProtKB/Swiss-Prot (reviewed) mammalian hemoglobin
 - `https://rest.uniprot.org/uniprotkb/P02088.fasta`
 - `https://rest.uniprot.org/uniprotkb/P02089.fasta`
 
-Each FASTA record is one transaction. Each distinct contiguous k-mer of canonical amino acids (`ACDEFGHIKLMNPQRSTVWY`) is one item; repeated occurrences within one protein count once. Windows containing ambiguous residues (`B`, `X`, `Z`, `J`, `U`, or `O`) are skipped. The parser rejects other symbols. The application mines alpha and beta records separately, reports absolute support and within-group support ratio, and caps returned itemsets at length two to keep the highly conserved sequences computationally tractable. This is exploratory co-occurrence, not evidence of biochemical function or causality. Because the groups are small and unbalanced, support ratios are descriptive and must not be generalized to mammalian populations.
+Mỗi bản ghi FASTA là một giao dịch. Mỗi k-mer liên tiếp phân biệt gồm các amino acid chuẩn (`ACDEFGHIKLMNPQRSTVWY`) là một item; các lần lặp trong cùng protein chỉ tính một lần. Bỏ qua cửa sổ có amino acid mơ hồ (`B`, `X`, `Z`, `J`, `U` hoặc `O`); bộ phân tích báo lỗi với ký tự khác. Ứng dụng khai thác riêng chuỗi alpha và beta, báo cáo support tuyệt đối và tỷ lệ support trong nhóm, đồng thời giới hạn itemset ở độ dài hai để xử lý được các chuỗi có tính bảo tồn cao. Đây là phân tích đồng xuất hiện mang tính thăm dò, không phải bằng chứng về chức năng sinh hóa hay quan hệ nhân quả. Do hai nhóm nhỏ và mất cân bằng, không khái quát tỷ lệ support ra quần thể động vật có vú.
 
-Run the application from `Group_ID/`:
+Chạy ứng dụng từ `Group_ID/`:
 
 ```powershell
 julia --project=. apps/protein_motifs.jl --k 3 --minsup 2 data/application/hemoglobin/hemoglobin_mammals.fasta results/hemoglobin_k3_minsup2
 ```
 
-Outputs are `alpha_itemsets.tsv`, `beta_itemsets.tsv`, and `kmer_support_comparison.tsv`. `minsup` is an absolute protein count and is applied independently to each group. The snapshot is committed so tests and demonstrations need no network access. Re-fetch the accession endpoints to verify current UniProt annotations; record contents are pinned here for reproducibility.
-Snapshot SHA-256: `B2601F310E8A83FB3596BE6523088F92BA14B90F95918D851C4BA835B4C6AB6F`.
+Các tệp đầu ra là `alpha_itemsets.tsv`, `beta_itemsets.tsv` và `kmer_support_comparison.tsv`. `minsup` là số protein tuyệt đối và được áp dụng riêng cho từng nhóm. Snapshot được commit để kiểm thử và minh họa không cần mạng. Có thể tải lại các accession để đối chiếu chú giải UniProt hiện tại; nội dung snapshot được cố định để tái lập kết quả.
+
+SHA-256 của snapshot: `B2601F310E8A83FB3596BE6523088F92BA14B90F95918D851C4BA835B4C6AB6F`.

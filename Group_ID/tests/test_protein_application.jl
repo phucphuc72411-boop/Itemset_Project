@@ -1,6 +1,6 @@
 include(joinpath(@__DIR__, "..", "apps", "protein_motifs.jl"))
 
-@testset "Protein motif application CLI" begin
+@testset "CLI ứng dụng motif protein" begin
 	@test main(String[]) == 2
 	@test main(["--k", "0", "--minsup", "2", "input.fasta", "output"]) == 2
 

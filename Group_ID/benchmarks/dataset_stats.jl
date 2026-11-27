@@ -2,10 +2,10 @@ include(joinpath(@__DIR__, "..", "src", "EclatProject.jl"))
 using .EclatProject
 
 function main(arguments::Vector{String})
-    isempty(arguments) && throw(ArgumentError("provide a transaction file path and optional comma-separated absolute minsup values"))
+    isempty(arguments) && throw(ArgumentError("cần cung cấp đường dẫn tệp giao dịch và tùy chọn các giá trị minsup tuyệt đối, phân tách bằng dấu phẩy"))
     path = arguments[1]
     thresholds = length(arguments) > 1 ? parse.(Int, split(arguments[2], ',')) : Int[]
-    all(>(0), thresholds) || isempty(thresholds) || throw(ArgumentError("minsup values must be positive"))
+    all(>(0), thresholds) || isempty(thresholds) || throw(ArgumentError("các giá trị minsup phải dương"))
 
     for path in (path,)
         transactions = read_transactions(path)

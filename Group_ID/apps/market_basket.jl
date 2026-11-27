@@ -2,7 +2,7 @@ include(joinpath(@__DIR__, "..", "src", "EclatProject.jl"))
 using .EclatProject
 
 function usage()
-    println(stderr, "Usage: julia --project=. apps/market_basket.jl --minsup COUNT --minconf FRACTION INPUT.txt [OUTPUT.txt]")
+    println(stderr, "Cú pháp: julia --project=. apps/market_basket.jl --minsup COUNT --minconf FRACTION INPUT.txt [OUTPUT.txt]")
 end
 
 function main(arguments::Vector{String})
@@ -14,7 +14,7 @@ function main(arguments::Vector{String})
     minsup = tryparse(Int, arguments[2])
     minconf = tryparse(Float64, arguments[4])
     if isnothing(minsup) || minsup <= 0 || isnothing(minconf) || !(0 <= minconf <= 1)
-        println(stderr, "minsup must be positive and minconf must be between 0 and 1")
+        println(stderr, "minsup phải là số giao dịch dương và minconf phải nằm trong khoảng 0 đến 1")
         usage()
         return 2
     end
@@ -40,11 +40,11 @@ function main(arguments::Vector{String})
         rules = association_rules(patterns, length(transactions); minconf)
         item_names = isnothing(item_names_path) ? Dict{Int,String}() : read_item_names(item_names_path)
         write_rules(output_path, rules; limit=10, item_names)
-        println("Transactions: ", length(transactions))
-        println("Frequent itemsets: ", length(patterns))
-        println("Rules meeting minconf: ", length(rules))
-        println("Top rules written: ", min(length(rules), 10))
-        println("Output: ", output_path)
+        println("Số giao dịch: ", length(transactions))
+        println("Số itemset phổ biến: ", length(patterns))
+        println("Số luật đạt minconf: ", length(rules))
+        println("Số luật được ghi (tối đa 10): ", min(length(rules), 10))
+        println("Tệp đầu ra: ", output_path)
         return 0
     catch error
         showerror(stderr, error)

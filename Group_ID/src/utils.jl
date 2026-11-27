@@ -8,7 +8,7 @@ function read_transactions(path::AbstractString)::Vector{Vector{Int}}
 			transaction = Int[]
 			for token in tokens
 				item = tryparse(Int, token)
-				isnothing(item) && throw(ArgumentError("invalid integer item at line $line_number: $token"))
+				isnothing(item) && throw(ArgumentError("item không phải số nguyên ở dòng $line_number: $token"))
 				push!(transaction, item)
 			end
 			push!(transactions, transaction)
@@ -31,10 +31,10 @@ function read_item_names(path::AbstractString)::Dict{Int,String}
 	open(path, "r") do input
 		for (line_number, line) in enumerate(eachline(input))
 			fields = split(line, '\t'; limit=2)
-			length(fields) == 2 || throw(ArgumentError("invalid item-name row at line $line_number"))
+			length(fields) == 2 || throw(ArgumentError("dòng ánh xạ tên item không hợp lệ ở dòng $line_number"))
 			item = tryparse(Int, fields[1])
-			isnothing(item) && throw(ArgumentError("invalid item id at line $line_number"))
-			haskey(item_names, item) && throw(ArgumentError("duplicate item id at line $line_number"))
+			isnothing(item) && throw(ArgumentError("mã item không hợp lệ ở dòng $line_number"))
+			haskey(item_names, item) && throw(ArgumentError("mã item bị trùng ở dòng $line_number"))
 			item_names[item] = fields[2]
 		end
 	end

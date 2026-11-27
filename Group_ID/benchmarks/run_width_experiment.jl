@@ -3,7 +3,7 @@ include(joinpath(@__DIR__, "..", "src", "EclatProject.jl"))
 using .EclatProject
 
 function generated_transactions(rng::AbstractRNG, transaction_count::Int, item_count::Int, width::Int)
-    width <= item_count || throw(ArgumentError("transaction width cannot exceed item universe"))
+    width <= item_count || throw(ArgumentError("độ rộng giao dịch không thể lớn hơn số item tiềm năng"))
     transactions = Vector{Vector{Int}}(undef, transaction_count)
     for transaction_id in eachindex(transactions)
         transactions[transaction_id] = sort!(randperm(rng, item_count)[1:width])
@@ -12,7 +12,7 @@ function generated_transactions(rng::AbstractRNG, transaction_count::Int, item_c
 end
 
 function main(arguments::Vector{String})
-    length(arguments) in (0, 1) || throw(ArgumentError("usage: julia --project=. benchmarks/run_width_experiment.jl [OUTPUT.csv]"))
+    length(arguments) in (0, 1) || throw(ArgumentError("cú pháp: julia --project=. benchmarks/run_width_experiment.jl [OUTPUT.csv]"))
     project_root = dirname(@__DIR__)
     output_path = length(arguments) == 1 ? abspath(arguments[1]) : joinpath(project_root, "results", "transaction_width.csv")
     mkpath(dirname(output_path))
@@ -30,7 +30,7 @@ function main(arguments::Vector{String})
         mktempdir() do directory
             for width in widths
                 transactions = generated_transactions(MersenneTwister(seed + width), transaction_count, item_count, width)
-                all(length(transaction) == width for transaction in transactions) || error("generated transaction width mismatch")
+                all(length(transaction) == width for transaction in transactions) || error("độ rộng giao dịch được tạo không khớp")
                 input_path = joinpath(directory, "width_$(width).txt")
                 open(input_path, "w") do input
                     for transaction in transactions
@@ -45,12 +45,12 @@ function main(arguments::Vector{String})
                     println(output, width, ',', seed, ',', line)
                 end
                 flush(output)
-                println("average_width=", width, " transactions=", transaction_count, " minsup=", minsup, " seed=", seed)
+                println("Độ rộng trung bình=", width, " số giao dịch=", transaction_count, " minsup=", minsup, " seed=", seed)
             end
         end
     end
 
-    println("Wrote transaction-width results to ", output_path)
+    println("Đã ghi kết quả độ rộng giao dịch vào ", output_path)
     return 0
 end
 

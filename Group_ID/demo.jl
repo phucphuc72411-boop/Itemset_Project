@@ -2,7 +2,7 @@ include("src/EclatProject.jl")
 using .EclatProject
 
 function usage()
-    println(stderr, "Usage: julia --project=. demo.jl --minsup COUNT INPUT.txt [OUTPUT.txt]")
+    println(stderr, "Cú pháp: julia --project=. demo.jl --minsup COUNT INPUT.txt [OUTPUT.txt]")
 end
 
 function main(arguments::Vector{String})
@@ -13,7 +13,7 @@ function main(arguments::Vector{String})
 
     minsup = tryparse(Int, arguments[2])
     if isnothing(minsup) || minsup <= 0
-        println(stderr, "--minsup must be a positive integer transaction count")
+        println(stderr, "--minsup phải là số giao dịch nguyên dương")
         usage()
         return 2
     end
@@ -28,9 +28,9 @@ function main(arguments::Vector{String})
         transactions = read_transactions(input_path)
         patterns = mine_eclat(transactions, minsup)
         write_patterns(output_path, patterns)
-        println("Transactions: ", length(transactions))
-        println("Frequent itemsets: ", length(patterns))
-        println("Output: ", output_path)
+        println("Số giao dịch: ", length(transactions))
+        println("Số itemset phổ biến: ", length(patterns))
+        println("Tệp đầu ra: ", output_path)
         return 0
     catch error
         showerror(stderr, error)

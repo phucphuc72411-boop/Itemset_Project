@@ -21,7 +21,7 @@ function read_reference_patterns(path)
 	return reference
 end
 
-@testset "Eclat vector-TID baseline" begin
+@testset "Eclat với TID-list dạng vector" begin
 	expected_at_two = Dict(
 		(1,) => 4,
 		(2,) => 4,
@@ -50,7 +50,7 @@ end
 	@test normalized_patterns(mine_eclat(toy_transactions, 2)) == read_reference_patterns(reference_path)
 end
 
-@testset "Eclat input normalization" begin
+@testset "Chuẩn hóa dữ liệu đầu vào" begin
 	duplicated_items = [[3, 1, 1, 2], [2, 1], [1, 3]]
 	expected = Dict((1,) => 3, (2,) => 2, (3,) => 2, (1, 2) => 2, (1, 3) => 2)
 	@test normalized_patterns(mine_eclat(duplicated_items, 2)) == expected
@@ -77,14 +77,14 @@ small_databases = [
 	([Int[], [3, 1], [1, 3], [2, 3], Int[]], 2),
 ]
 
-@testset "Five small databases against brute-force oracle" begin
+@testset "Năm CSDL nhỏ so với kết quả vét cạn" begin
 	for (transactions, minsup) in small_databases
 		@test normalized_patterns(mine_eclat(transactions, minsup)) == brute_force_patterns(transactions, minsup)
 		@test normalized_patterns(mine_eclat_bitvector(transactions, minsup)) == brute_force_patterns(transactions, minsup)
 	end
 end
 
-@testset "SPMF transaction I/O" begin
+@testset "Vào/ra giao dịch SPMF" begin
 	toy_path = joinpath(@__DIR__, "..", "data", "toy", "toy_transactions.txt")
 	@test read_transactions(toy_path) == toy_transactions
 
@@ -109,7 +109,7 @@ end
 	end
 end
 
-@testset "Association-rule measures and minconf" begin
+@testset "Độ đo luật kết hợp và minconf" begin
 	patterns = mine_eclat(toy_transactions, 2)
 	rules = association_rules(patterns, length(toy_transactions); minconf=0.7)
 	rule_map = Dict((Tuple(rule.antecedent), Tuple(rule.consequent)) => rule for rule in rules)

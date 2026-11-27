@@ -83,18 +83,17 @@ end
 """
 	mine_eclat(transactions, minsup)
 
-Mine frequent itemsets using sorted vector TID-lists, prefix classes, and
-bottom-up extension. `minsup` is an absolute positive transaction count, and
-itemsets with support equal to the threshold are included. `max_len` optionally
-limits the number of items in each returned itemset.
+Khai thác itemset phổ biến bằng TID-list dạng vector đã sắp, lớp tiền tố và
+mở rộng từ dưới lên. `minsup` là số giao dịch nguyên dương; itemset có support
+bằng ngưỡng vẫn được giữ. `max_len` tùy chọn giới hạn số item trong mỗi itemset.
 """
 function mine_eclat(
 	transactions::AbstractVector{<:AbstractVector{<:Integer}},
 	minsup::Integer,
 	; max_len::Integer=typemax(Int),
 )
-	minsup > 0 || throw(ArgumentError("minsup must be a positive transaction count"))
-	max_len > 0 || throw(ArgumentError("max_len must be a positive itemset length"))
+	minsup > 0 || throw(ArgumentError("minsup phải là số giao dịch nguyên dương"))
+	max_len > 0 || throw(ArgumentError("max_len phải là độ dài itemset nguyên dương"))
 	minsup > length(transactions) && return ItemsetSupport[]
 	threshold = Int(minsup)
 	maximum_length = Int(max_len)
@@ -113,16 +112,16 @@ end
 """
 	mine_eclat_bitvector(transactions, minsup)
 
-Mine the same frequent itemsets as `mine_eclat`, storing each TID set as a
-BitVector. This variant exists for measured comparison with the vector baseline.
+Khai thác cùng itemset phổ biến như `mine_eclat`, nhưng lưu mỗi tập TID bằng
+BitVector. Biến thể này dùng để so sánh định lượng với bản chuẩn vector.
 """
 function mine_eclat_bitvector(
 	transactions::AbstractVector{<:AbstractVector{<:Integer}},
 	minsup::Integer,
 	; max_len::Integer=typemax(Int),
 )
-	minsup > 0 || throw(ArgumentError("minsup must be a positive transaction count"))
-	max_len > 0 || throw(ArgumentError("max_len must be a positive itemset length"))
+	minsup > 0 || throw(ArgumentError("minsup phải là số giao dịch nguyên dương"))
+	max_len > 0 || throw(ArgumentError("max_len phải là độ dài itemset nguyên dương"))
 	minsup > length(transactions) && return ItemsetSupport[]
 	threshold = Int(minsup)
 	maximum_length = Int(max_len)
