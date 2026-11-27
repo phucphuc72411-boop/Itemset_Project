@@ -9,6 +9,10 @@ Manifest.toml
 !/data/application/online_retail/
 /data/application/online_retail/*
 !/data/application/online_retail/README.md
+!/data/application/hemoglobin/
+/data/application/hemoglobin/*
+!/data/application/hemoglobin/README.md
+!/data/application/hemoglobin/hemoglobin_mammals.fasta
 
 # Notebook checkpoints
 .ipynb_checkpoints/

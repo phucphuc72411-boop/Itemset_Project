@@ -1,6 +1,16 @@
 # Group_ID - Eclat bằng Julia
 
-Đồ án khai thác tập phổ biến (Frequent Itemset Mining, FIM), cài đặt Eclat từ mô tả trong bài báo gốc của Zaki (2000). Đây là khung dự án ban đầu; thuật toán, thực nghiệm và báo cáo chưa được triển khai.
+Đồ án khai thác tập phổ biến (Frequent Itemset Mining, FIM), cài đặt Eclat từ mô tả trong bài báo gốc của Zaki (2000), so sánh vector TID với BitVector, đối chiếu SPMF, và áp dụng vào giỏ hàng cùng k-mer hemoglobin.
+
+## Thông tin nhóm và liên kết nộp bài
+
+| Họ và tên | MSSV | Phần việc |
+|---|---|---|
+| [Điền thành viên; thêm/bớt dòng theo sĩ số nhóm] | [Điền MSSV] | [Điền đóng góp] |
+
+- GitHub public: [Dán URL repository sau khi publish]
+- Google Colab: [Dán URL notebook public sau khi upload]
+- Benchmark source: [Hugging Face dataset](https://huggingface.co/datasets/stephent9/Lab1_Frequent_Itemset_Mining); provenance, thống kê và SHA-256 trong [`data/benchmark/README.md`](data/benchmark/README.md).
 
 ## Phạm vi đã chốt
 
@@ -10,7 +20,7 @@
 - Đối chiếu: SPMF chỉ là implementation tham chiếu để so đúng/sai và hiệu năng.
 - Benchmark: FIMI Retail cùng Chess, Accidents và T10I4D100K.
 - Ứng dụng 1: phân tích giỏ hàng trên UCI Online Retail để có tên sản phẩm; FIMI Retail giữ vai trò benchmark (bộ này không có item names).
-- Ứng dụng 2: chưa chốt cho tới khi xác định được nguồn dữ liệu và cách mã hóa có ý nghĩa. Phải chọn một trong các hướng của đề (sinh học hoặc mẫu trực quan trên ảnh), hoặc xin giảng viên đồng ý cho phương án khác.
+- Ứng dụng 2: khai thác k-mer trên hemoglobin alpha/beta ở động vật có vú. Snapshot UniProt reviewed, quy tắc mã hóa, hạn chế mẫu và checksum được ghi trong `data/application/hemoglobin/README.md`.
 
 ## Quy ước dữ liệu và support
 
@@ -32,6 +42,23 @@
 - JAR tham chiếu nằm ngoài repository tại `%LOCALAPPDATA%\\SPMF\\spmf.jar`.
 - Lệnh chạy test từ thư mục này: `julia --project=. test/runtests.jl`.
 
+### Output kiểm thử cuối
+
+Đã chạy `julia --project=. test/runtests.jl` trên Julia 1.12.6 và Julia 1.11.4. Cả hai lần đều qua 73 assertion:
+
+```text
+Project scaffold smoke test                  1/1
+Eclat vector-TID baseline                    8/8
+Eclat input normalization                    1/1
+Five small databases against brute-force oracle 10/10
+SPMF transaction I/O                         4/4
+Association-rule measures and minconf         13/13
+Protein FASTA parsing and k-mer encoding     18/18
+Protein motif application CLI                13/13
+Vector and BitVector benchmark smoke check    5/5
+Total                                        73/73
+```
+
 ## Chạy hiện tại
 
 Từ thư mục `Group_ID/`:
@@ -46,6 +73,7 @@ julia --project=. benchmarks/run_all_spmf_comparisons.jl
 julia --project=. benchmarks/run_scalability.jl data/benchmark/retail.txt 2026 results/retail_scalability.csv
 julia --project=. benchmarks/run_width_experiment.jl
 julia --project=. apps/market_basket.jl --minsup 500 --minconf 0.3 --labels data/application/online_retail/item_names.tsv data/application/online_retail/online_retail_transactions.txt results/online_retail_rules.txt
+julia --project=. apps/protein_motifs.jl --k 3 --minsup 2 data/application/hemoglobin/hemoglobin_mammals.fasta results/hemoglobin_k3_minsup2
 ```
 
 Benchmark runner khởi chạy process Julia riêng cho từng biến thể/lượt để ghi `process_peak_rss_bytes`; số đo này bao gồm overhead runtime/biên dịch của một process mới. `allocated_bytes` là tổng bytes cấp phát của lần chạy đã đo, không phải peak RAM. Không dùng benchmark toy để kết luận hiệu năng; chạy trên benchmark thật và ghi thông tin máy.
@@ -53,6 +81,8 @@ Benchmark runner khởi chạy process Julia riêng cho từng biến thể/lư�
 `compare_spmf.jl` ánh xạ support tuyệt đối $k$ trên $N$ giao dịch sang phần trăm SPMF bằng $100(k-0.5)/N$, rồi canonicalize item order trước khi so itemset/support. Retail tại `minsup=2000` đã khớp SPMF: 45/45, 0 mismatch. Pilot thời gian tại điểm đó (Juliaup 1.12.6, medians của 3 lần): vector 0.0571 s / 69.46 MB allocated / 330.37 MB peak RSS; BitVector 0.2535 s / 266.59 MB allocated / 497.07 MB peak RSS. Trên Chess tại `minsup=2877`, 622 itemset khớp giữa hai biến thể; median vector 0.0139 s / 28.27 MB allocated, BitVector 0.00315 s / 9.13 MB allocated. Kết quả pilot cho thấy lợi ích BitVector phụ thuộc mật độ dataset, không phải tối ưu phổ quát.
 
 Ứng dụng giỏ hàng dùng UCI Online Retail có `Description`, khác file benchmark FIMI Retail bị ẩn danh. Notebook biến invoice thành giao dịch theo chính sách ở `data/application/online_retail/README.md`. Pilot local (`minsup=500`, `minconf=0.3`) tạo 231 frequent itemsets và 78 luật; top-10 được lưu trong `results/online_retail_top10_minconf_0.3_minsup_500.txt`. Lift lớn cho thấy đồng xuất hiện đáng chú ý, không chứng minh quan hệ nhân quả.
+
+Ứng dụng protein dùng tám bản ghi UniProt/Swiss-Prot (3 alpha, 5 beta). Mỗi protein là một giao dịch; mỗi k-mer canonical duy nhất là một item; `minsup=2` được áp dụng riêng theo nhóm và itemset tối đa dài 2 để kiểm soát tổ hợp. Lần chạy `k=3` tạo 448 k-mer toàn cục, 6,779 itemset alpha và 15,402 itemset beta. `results/hemoglobin_k3_minsup2/` lưu itemset và bảng support ratio alpha/beta. Đây là minh họa pipeline, không đại diện cho quần thể hay chứng minh chức năng sinh học; xem nguồn, checksum và hạn chế trong README dữ liệu.
 
 ## Lộ trình và tiêu chí hoàn thành
 
@@ -71,8 +101,8 @@ Benchmark runner khởi chạy process Julia riêng cho từng biến thể/lư�
 
 Đọc `zaki2000.pdf`, tập trung phần vertical tid-list, lattice/prefix equivalence classes, bottom-up search và phần cài đặt tìm frequent 1-/2-itemsets. Tự viết giả mã, sơ đồ dữ liệu và giải thích được mỗi phép giao, điều kiện dừng, thứ tự duyệt. Bài báo trình bày thêm các biến thể/chiến lược khác; phạm vi bản đầu của nhóm là Eclat baseline đã chốt, không phải toàn bộ MaxEclat, Clique hay TopDown.
 
-- [ ] Ghi giả mã bằng lời của nhóm và trích dẫn bài báo.
-- [ ] Ghi rõ các quyết định triển khai, đặc biệt thứ tự item/prefix và định dạng output.
+- [x] Ghi giả mã bằng lời của nhóm và trích dẫn bài báo trong [`docs/algorithm_spec.md`](docs/algorithm_spec.md).
+- [x] Ghi rõ các quyết định triển khai, thứ tự item/prefix, support, giới hạn độ dài và chi phí trong [`docs/algorithm_spec.md`](docs/algorithm_spec.md).
 
 **Hoàn tất khi:** mọi thành viên giải thích được thuật toán mà không phụ thuộc vào mã nguồn tham chiếu.
 
@@ -131,19 +161,18 @@ Lệnh kiểm thử dự kiến: `julia --project=. test/runtests.jl`.
 - [x] Ghi pilot kết quả và lưu top-10; báo cáo cuối cần giải thích các luật với ngữ cảnh kinh doanh và cảnh báo không suy ra nhân quả.
 - [x] CLI nhận `minsup`, `minconf`, đường dẫn transaction và mapping; kiểm thử trên toy và UCI Online Retail.
 
-### Mốc 7 - Quyết định ứng dụng 2
+### Mốc 7 - Ứng dụng 2: motif protein
 
-Chưa có dữ liệu đã mã hóa phù hợp không có nghĩa là phải tự bịa dữ liệu. Có thể bắt đầu từ dữ liệu genome/protein công khai rồi tự viết bước chuyển đổi xác định, có seed nếu có ngẫu nhiên và giải thích rõ item/transaction. Một lựa chọn có thể quản lý được là mỗi chuỗi/mẫu sinh học thành một transaction, item là k-mer/motif sau khi chốt quy tắc mã hóa với người hướng dẫn. Nhược điểm là cần nguồn dữ liệu có nhãn/ngữ cảnh và người có thể giúp diễn giải pattern.
-
-Hướng ảnh cần thêm trích đặc trưng, codebook và k-means nên thường tốn công hơn, đồng thời phải xác nhận thư viện tiền xử lý được phép. Hướng log hệ thống nằm trong nhóm lựa chọn của Ứng dụng 1 trong đề, không tự động thay thế Ứng dụng 2. Nếu cả hai hướng sinh học/ảnh không khả thi, hỏi giảng viên xin duyệt một ứng dụng khác trước khi triển khai.
-
-- [ ] Khảo sát nguồn dữ liệu và kiểm tra điều khoản sử dụng.
-- [ ] Thử mã hóa một mẫu nhỏ và đánh giá liệu itemset có diễn giải được không.
-- [ ] Xin giảng viên duyệt hướng/dataset trước khi đầu tư pipeline đầy đủ.
+- [x] Chọn hướng hemoglobin alpha/beta; snapshot tám accession reviewed từ UniProtKB/Swiss-Prot, nguồn và checksum được ghi lại.
+- [x] Mỗi protein là transaction; item là k-mer canonical duy nhất; cửa sổ có amino acid mơ hồ bị bỏ qua.
+- [x] Thêm parser FASTA, mã hóa ID ổn định, CLI Julia, output support/count/ratio và test offline 20 chuỗi tổng hợp.
+- [x] Chạy Eclat trên snapshot, lưu kết quả ứng dụng trong `results/hemoglobin_k3_minsup2/`, và kiểm tra cả hai biến thể trên fixture.
+- [ ] Nhóm xác nhận hướng/dataset với giảng viên và tự diễn giải trước khi nộp; support ratio ở snapshot nhỏ không đại diện loài hay chứng minh quan hệ nhân quả.
 
 ### Mốc 8 - Demo, repository và báo cáo
 
-- [ ] Hoàn thiện README: thành viên, cài đặt, lệnh chạy, ví dụ, link Colab, nguồn dữ liệu và output test lần cuối.
+- [x] Hoàn thiện README: cài đặt, lệnh chạy, ví dụ, nguồn dữ liệu, output test cuối và chỗ trống để điền thành viên/URL.
+- [ ] Điền họ tên/MSSV thành viên, URL GitHub sau khi publish và URL Colab public.
 - [ ] Notebook Colab dùng kernel Python để cài Julia và gọi project; chạy sạch từ đầu đến cuối.
 - [ ] Đưa repository lên GitHub public, commit có lịch sử rõ ràng; host benchmark lớn bên ngoài repo theo quy định và ghi link.
 - [ ] Viết `docs/Report.pdf` bằng tiếng Việt, IEEE conference format, 10-15 trang (không tính tài liệu tham khảo/phụ lục), có bài báo gốc và ít nhất 3 tài liệu liên quan.

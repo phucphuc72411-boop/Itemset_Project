@@ -42,3 +42,9 @@ These are next experiments, not implemented claims.
 ## Basket-rule pilot
 
 The UCI Online Retail application uses 20,136 invoice baskets after its documented filters. With absolute `minsup=500` and inclusive `minconf=0.3`, Eclat produced 231 frequent itemsets and 78 rules. The saved top-10 includes Regency tea cup/saucer products; highest observed lift is about 18.55. Explain as co-purchase association, not causation.
+
+## Protein k-mer application
+
+`data/application/hemoglobin/hemoglobin_mammals.fasta` pins eight reviewed UniProtKB/Swiss-Prot records (3 alpha and 5 beta) from human, cattle, wild yak, and mouse. The snapshot SHA-256 is recorded in its README. Each protein is a transaction and each distinct canonical trimer is an item; ambiguous-residue windows are skipped. At `k=3`, `minsup=2` per group, and maximum itemset length 2, the run produced 448 unique trimers, 6,779 alpha itemsets, and 15,402 beta itemsets. Outputs are in `hemoglobin_k3_minsup2/`.
+
+Some group-discriminating trimers include `AAW` (alpha 3/3, beta 0/5) and `AHG` (alpha 0/3, beta 5/5). These are descriptive of this small, unbalanced accession snapshot only. The support ratios are not population estimates and k-mer co-occurrence does not establish biochemical function or causality. The pair limit avoids enumerating the exponentially many subsets formed by highly conserved sequences; the Eclat API remains unlimited by default for other uses.

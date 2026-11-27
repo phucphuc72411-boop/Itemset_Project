@@ -32,12 +32,19 @@ end
 		(1, 2, 3) => 2,
 	)
 	@test normalized_patterns(mine_eclat(toy_transactions, 2)) == expected_at_two
+	@test normalized_patterns(mine_eclat(toy_transactions, 2; max_len=2)) == Dict(
+		key => support for (key, support) in expected_at_two if length(key) <= 2
+	)
+	@test normalized_patterns(mine_eclat_bitvector(toy_transactions, 2; max_len=2)) == Dict(
+		key => support for (key, support) in expected_at_two if length(key) <= 2
+	)
 
 	expected_at_three = copy(expected_at_two)
 	delete!(expected_at_three, (1, 2, 3))
 	@test normalized_patterns(mine_eclat(toy_transactions, 3)) == expected_at_three
 	@test isempty(mine_eclat(toy_transactions, 6))
 	@test_throws ArgumentError mine_eclat(toy_transactions, 0)
+	@test_throws ArgumentError mine_eclat(toy_transactions, 2; max_len=0)
 
 	reference_path = joinpath(@__DIR__, "..", "data", "toy", "spmf_eclat_minsup2.txt")
 	@test normalized_patterns(mine_eclat(toy_transactions, 2)) == read_reference_patterns(reference_path)
